@@ -6,6 +6,9 @@ import type {
 import type { CheckStatus as CoarseCheckStatus } from '../../../../../shared/github/pull-requests/pull-request-types'
 type CheckStatus = CoarseCheckStatus | 'cancelled'
 import { cn } from '@/lib/class-names'
+import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
+import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
+import { useAppStore } from '@/store/index'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { TopActivityOverflowMenu, type ActivityBarItem } from './activity-bar-buttons'
@@ -49,6 +52,9 @@ export function RightSidebarTopActivityBar({
   onChangeActivityBarPosition: (pos: ActivityBarPosition) => void
 }): React.JSX.Element {
   const contextPlugin = useActivityBarContextPlugin()
+  const isFullScreen = useAppStore((state) => state.isFullScreen)
+  const isMacFullScreen =
+    isFullScreen && !isPairedWebClientWindow() && getRendererAppPlatform() === 'darwin'
   const [contextMenuOpen, setContextMenuOpen] = useState(false)
   const pillGap = topActivityLayout.visibleItems.some((item) => item.labeledTab) && 'gap-0.5'
   const tabs = (
@@ -88,7 +94,10 @@ export function RightSidebarTopActivityBar({
   )
   return (
     <ContextMenu onOpenChange={setContextMenuOpen}>
-      <div className="flex h-(--app-header-height) min-h-(--app-header-height) items-center overflow-hidden border-b border-border right-sidebar-header-inset right-sidebar-header-drag">
+      <div
+        className="flex h-(--app-header-height) min-h-(--app-header-height) items-center overflow-hidden border-b border-border right-sidebar-header-inset right-sidebar-header-drag"
+        data-mac-fullscreen={isMacFullScreen ? '' : undefined}
+      >
         {!hasDesktopWindowChrome && (
           <TooltipProvider>
             <ContextMenuTrigger

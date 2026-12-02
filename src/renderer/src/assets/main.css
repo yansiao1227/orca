@@ -2008,6 +2008,14 @@ html.native-shell .app-layout {
   padding-right: var(--window-controls-width, 0px);
 }
 
+/* Keep the controls below AppKit's fullscreen titlebar in native window pixels. */
+.right-sidebar-header-inset[data-mac-fullscreen] {
+  --mac-fullscreen-titlebar-clearance: calc(32px / var(--ui-zoom-factor, 1) + 1px);
+  height: calc(var(--app-header-height) + var(--mac-fullscreen-titlebar-clearance));
+  min-height: calc(var(--app-header-height) + var(--mac-fullscreen-titlebar-clearance));
+  padding-top: var(--mac-fullscreen-titlebar-clearance);
+}
+
 /* Offset the side activity strip below the fixed window controls. */
 .side-activity-bar-windows-inset {
   padding-top: var(--window-controls-height, 0px);
