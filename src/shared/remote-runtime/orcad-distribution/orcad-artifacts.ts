@@ -211,7 +211,6 @@ export const ORCAD_NATIVE_CHAT_VISUALS_ARTIFACTS = [
   'native-chat-visuals/skills/orca-chat-visuals/SKILL.md'
 ] as const
 
-/** Phones load this page via mobileWeb.bundle.*; its content-addressed assets are listed only in the manifest. */
 export type OrcadArtifact = {
   filename: string
   /** Missing optional agent-browser means no headless browser, not a torn install; the remote probe must allow it. */

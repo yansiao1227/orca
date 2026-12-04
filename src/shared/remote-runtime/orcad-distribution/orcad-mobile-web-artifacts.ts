@@ -1,3 +1,4 @@
+/** Phones load this page via mobileWeb.bundle.*; its content-addressed assets are listed only in the manifest. */
 export const ORCAD_MOBILE_WEB_DIR = 'out/mobile-web'
 export const ORCAD_MOBILE_WEB_MANIFEST = `${ORCAD_MOBILE_WEB_DIR}/manifest.json`
 
