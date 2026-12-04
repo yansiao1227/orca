@@ -14,6 +14,8 @@ export type LanguageNavigationProvider = {
   command: string
   args: readonly string[]
   documents: Readonly<Record<string, string>>
+  diagnostics?: boolean
+  publishesDiagnostics?: boolean
   revision?: string
   verifyBeforeSpawn?: () => Promise<void>
 }
@@ -48,7 +50,7 @@ export class LanguageNavigationService {
   query(
     input: LanguageNavigationServiceQuery,
     signal?: AbortSignal
-  ): Promise<Extract<LanguageNavigationResult, { kind: 'ok' }>> {
+  ): Promise<Extract<LanguageNavigationResult, { kind: 'ok' | 'diagnostics' }>> {
     throwIfSignalAborted(signal)
     if (this.disposed) {
       return Promise.reject(new Error('Language navigation is unavailable'))
@@ -59,7 +61,9 @@ export class LanguageNavigationService {
       input.provider.revision,
       input.provider.command,
       input.provider.args,
-      input.provider.documents
+      input.provider.documents,
+      input.provider.diagnostics,
+      input.provider.publishesDiagnostics
     ])
     const session = this.getSession(key, signature, input)
     const combined = signal

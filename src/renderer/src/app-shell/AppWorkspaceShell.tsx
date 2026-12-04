@@ -252,7 +252,9 @@ export function AppWorkspaceShell(props: {
               {layout.stackedSidebarOpen ? (
                 <div className="titlebar">{titlebarMainStrip}</div>
               ) : null}
-              <div className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden">
+              <div
+                className={`relative flex flex-1 min-w-0 min-h-0 ${layout.activeView === 'settings' ? 'overflow-clip' : 'overflow-hidden'}`}
+              >
                 {/* Match the open sidebar header’s alignment to prevent toggle jitter. */}
                 {showsFloatingRightSidebarToggle(layout) && (
                   <div
