@@ -4,6 +4,7 @@ import { pluginIdSchema, pluginRelativePathSchema } from '../manifest/plugin-man
 import { pluginFieldDoc, pluginPathFieldDoc } from '../manifest/plugin-schema-field-docs'
 
 export const PLUGIN_LANGUAGE_SERVERS_SINCE = '1.4.277'
+export const PLUGIN_LANGUAGE_DIAGNOSTICS_SINCE = '1.4.278'
 export const PLUGIN_LANGUAGE_SERVER_LIMIT = 8
 
 const since = PLUGIN_LANGUAGE_SERVERS_SINCE
@@ -33,6 +34,15 @@ export const pluginLanguageServerContributionSchema = lazyZodSchema(() =>
             [{ '.ts': 'typescript', '.tsx': 'typescriptreact' }]
           )
         ),
+      diagnostics: z
+        .boolean()
+        .optional()
+        .meta(
+          pluginFieldDoc(
+            'Run LSP pull diagnostics automatically for open editor documents.',
+            PLUGIN_LANGUAGE_DIAGNOSTICS_SINCE
+          )
+        ),
       command: pluginRelativePathSchema.meta(
         pluginPathFieldDoc(
           'Executable for the standard I/O language server. Runs with workspace access.',
@@ -57,7 +67,7 @@ export const pluginLanguageServerContributionSchema = lazyZodSchema(() =>
     })
     .meta({
       id: 'LanguageServerContribution',
-      description: 'A stdio language server for workspace code navigation.'
+      description: 'A stdio language server for workspace code navigation and diagnostics.'
     })
 )
 
