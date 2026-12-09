@@ -30,6 +30,7 @@ export const LANGUAGE_NAVIGATION_METHODS = [
   defineMethod({
     name: 'languageNavigation.query',
     permission: 'workspace',
+    share: 'not-shared',
     params: languageNavigationRemoteQuerySchema,
     handler: async ({ clientSession, providerVersion, ...input }, context) => {
       const clientId = remoteClientId(context, clientSession)
@@ -59,6 +60,7 @@ export const LANGUAGE_NAVIGATION_METHODS = [
   defineMethod({
     name: 'languageNavigation.release',
     permission: 'workspace',
+    share: 'not-shared',
     params: languageNavigationRemoteReleaseSchema,
     handler: ({ workspaceId, clientSession }, context) => {
       const clientId = remoteClientId(context, clientSession)
