@@ -5,7 +5,7 @@ import {
   findProjectToolConfig,
   projectToolDirectories
 } from '../editor/projectTool'
-import { ORCAD_TYPESCRIPT_NAVIGATION_PLUGIN_KEY } from '../../shared/remote-runtime/orcad-distribution/orcad-typescript-plugin-artifacts'
+import { ORCAD_TYPESCRIPT_LANGUAGE_SERVER_ID } from '../../shared/remote-runtime/orcad-distribution/orcad-typescript-plugin-artifacts'
 import { workspaceDocumentUri } from './language-navigation-paths'
 import type {
   LanguageNavigationResult,
@@ -39,10 +39,7 @@ export async function queryWorkspaceLanguageNavigation(
   const target = await runtime.resolveRuntimeFileTarget(selector)
   requireLocalRuntimeFileRoute(target)
   const query = { ...input, workspaceRoot: target.worktree.path, clientId, provider }
-  if (
-    input.kind !== 'diagnostic' ||
-    provider.id !== `${ORCAD_TYPESCRIPT_NAVIGATION_PLUGIN_KEY}/typescript`
-  ) {
+  if (input.kind !== 'diagnostic' || provider.id !== ORCAD_TYPESCRIPT_LANGUAGE_SERVER_ID) {
     return service.query(query, signal)
   }
   const [types, lint] = await Promise.all([

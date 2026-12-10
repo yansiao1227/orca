@@ -5,6 +5,7 @@ import {
   resolvedEditorModelOwnerKey
 } from '@/components/editor/model-lifetime/identity/editor-model-owner'
 import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { ORCAD_TYPESCRIPT_LANGUAGE_SERVER_ID } from '../../../../../shared/remote-runtime/orcad-distribution/orcad-typescript-plugin-artifacts'
 import type {
   LanguageNavigationProviderMetadata,
   LanguageNavigationQuery,
@@ -12,6 +13,7 @@ import type {
   LanguageNavigationResult
 } from '../../../../../shared/language-navigation/language-navigation-contract'
 import { installMonacoLanguageDiagnostics } from './monacoLanguageDiagnostics'
+import { installMonacoTypeScriptAutoImports } from './monacoTypeScriptAutoImports'
 import { installMonacoLanguageNavigationLocations } from './monaco-language-navigation-locations'
 import {
   captureMonacoLanguageNavigationDocuments,
@@ -120,7 +122,10 @@ export function installMonacoLanguageNavigation(monaco: typeof Monaco): () => vo
     scope: MonacoLanguageNavigationScope,
     provider: LanguageNavigationProviderMetadata,
     languageId: string,
-    query: Pick<LanguageNavigationQuery, 'kind' | 'position' | 'includeDeclaration'>,
+    query: Pick<
+      LanguageNavigationQuery,
+      'kind' | 'position' | 'includeDeclaration' | 'completionId'
+    >,
     signal: AbortSignal
   ): Promise<LanguageNavigationResult | undefined> {
     const revision = catalogRevision
@@ -160,7 +165,8 @@ export function installMonacoLanguageNavigation(monaco: typeof Monaco): () => vo
         disposed ||
         signal.aborted ||
         model.isDisposed() ||
-        model.getVersionId() !== modelVersion ||
+        // Monaco can insert the candidate while resolving and guards the pending extra edits.
+        (query.kind !== 'completionResolve' && model.getVersionId() !== modelVersion) ||
         revision !== catalogRevision
       ) {
         return undefined
@@ -174,6 +180,15 @@ export function installMonacoLanguageNavigation(monaco: typeof Monaco): () => vo
       signal.removeEventListener('abort', cancel)
     }
   }
+
+  const autoImports = installMonacoTypeScriptAutoImports(monaco, async (model, input, signal) => {
+    const provider = providers.find(({ id }) => id === ORCAD_TYPESCRIPT_LANGUAGE_SERVER_ID)
+    const scope = provider && getMonacoLanguageNavigationScope(model)
+    const language = provider && scope && navigationLanguage(provider, scope.file.filePath)
+    return provider && scope && language
+      ? queryWorkspace(model, scope, provider, language, input, signal)
+      : undefined
+  })
 
   const diagnostics = installMonacoLanguageDiagnostics(
     monaco,
@@ -283,6 +298,7 @@ export function installMonacoLanguageNavigation(monaco: typeof Monaco): () => vo
   void refresh()
   return () => {
     disposed = true
+    autoImports.dispose()
     diagnostics.dispose()
     stopWatching()
     stopWatchingFiles()

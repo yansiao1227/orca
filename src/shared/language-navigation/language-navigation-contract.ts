@@ -53,11 +53,23 @@ export const languageNavigationServerQuerySchema = lazyZodSchema(() =>
       providerId,
       relativePath,
       position: languageNavigationPositionSchema.optional(),
-      kind: z.enum(['references', 'implementation', 'definition', 'diagnostic']),
+      kind: z.enum([
+        'references',
+        'implementation',
+        'definition',
+        'diagnostic',
+        'completion',
+        'completionResolve'
+      ]),
       includeDeclaration: z.boolean().optional(),
+      completionId: z.string().min(1).max(128).optional(),
       documents: z.array(document).max(128)
     })
-    .refine(({ kind, position }) => kind === 'diagnostic' || position !== undefined)
+    .refine(({ kind, position, completionId }) =>
+      kind === 'completionResolve'
+        ? completionId !== undefined
+        : completionId === undefined && (kind === 'diagnostic' || position !== undefined)
+    )
     .refine(
       ({ documents }) =>
         new Set(documents.map((entry) => entry.relativePath)).size === documents.length &&
@@ -95,6 +107,22 @@ export const languageDiagnosticSchema = lazyZodSchema(() =>
   })
 )
 
+export const languageAutoImportEditSchema = lazyZodSchema(() =>
+  z.object({ range, newText: z.string().max(16_384) })
+)
+
+export const languageAutoImportCompletionSchema = lazyZodSchema(() =>
+  z.object({
+    id: z.string().min(1).max(128),
+    label: z.string().min(1).max(1024),
+    source: z.string().min(1).max(4096),
+    kind: z.number().int().min(1).max(25).optional(),
+    sortText: z.string().max(1024).optional(),
+    insertText: z.string().max(4096).optional(),
+    textEdit: languageAutoImportEditSchema.optional()
+  })
+)
+
 export const languageNavigationResultSchema = lazyZodSchema(() =>
   z.discriminatedUnion('kind', [
     z.strictObject({
@@ -105,6 +133,14 @@ export const languageNavigationResultSchema = lazyZodSchema(() =>
     z.strictObject({
       kind: z.literal('diagnostics'),
       items: z.array(languageDiagnosticSchema).max(1_000)
+    }),
+    z.strictObject({
+      kind: z.literal('completions'),
+      items: z.array(languageAutoImportCompletionSchema).max(500)
+    }),
+    z.strictObject({
+      kind: z.literal('completionEdits'),
+      edits: z.array(languageAutoImportEditSchema).max(32)
     }),
     z.strictObject({ kind: z.literal('unavailable') })
   ])
@@ -117,6 +153,8 @@ export type LanguageNavigationPosition = z.infer<typeof languageNavigationPositi
 export type LanguageNavigationLocation = z.infer<typeof location>
 export type LanguageNavigationDocument = z.infer<typeof document>
 export type LanguageNavigationResult = z.infer<typeof languageNavigationResultSchema>
+export type LanguageAutoImportEdit = z.infer<typeof languageAutoImportEditSchema>
+export type LanguageAutoImportCompletion = z.infer<typeof languageAutoImportCompletionSchema>
 
 export type LanguageNavigationProviderMetadata = {
   id: string
