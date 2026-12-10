@@ -50,7 +50,7 @@ export class LanguageNavigationService {
   query(
     input: LanguageNavigationServiceQuery,
     signal?: AbortSignal
-  ): Promise<Extract<LanguageNavigationResult, { kind: 'ok' | 'diagnostics' }>> {
+  ): Promise<Exclude<LanguageNavigationResult, { kind: 'unavailable' }>> {
     throwIfSignalAborted(signal)
     if (this.disposed) {
       return Promise.reject(new Error('Language navigation is unavailable'))
